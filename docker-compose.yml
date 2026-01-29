@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: resume_backend
+    env_file: ./backend/.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - postgres
+
+  client:
+    build: ./client
+    container_name: resume_client
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16
+    container_name: resume_postgres
+    environment:
+      POSTGRES_DB: ai_resume_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: kee123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
